@@ -1,4 +1,4 @@
-import type { PublicDataProvider, ContractStateObservableConfig } from '@midnight-ntwrk/midnight-js-types';
+import { types } from '@midnight-ntwrk/midnight-js';
 import type { ContractAddress, TransactionId } from '@midnight-ntwrk/ledger-v8';
 import { retryWithBackoff } from './retryWithBackoff';
 import type { Logger } from 'pino';
@@ -19,18 +19,18 @@ export type ActionMessages = {
   [K in ProviderAction]: string | undefined;
 };
 
-export class WrappedPublicDataProvider implements PublicDataProvider {
+export class WrappedPublicDataProvider implements types.PublicDataProvider {
   constructor(
-    private readonly provider: PublicDataProvider,
+    private readonly provider: types.PublicDataProvider,
     private readonly callback?: (action: ProviderAction) => void,
     _logger?: Logger,
   ) {}
 
-  queryContractState(...args: Parameters<PublicDataProvider['queryContractState']>) {
+  queryContractState(...args: Parameters<types.PublicDataProvider['queryContractState']>) {
     return retryWithBackoff(() => this.provider.queryContractState(...args));
   }
 
-  queryZSwapAndContractState(...args: Parameters<PublicDataProvider['queryZSwapAndContractState']>) {
+  queryZSwapAndContractState(...args: Parameters<types.PublicDataProvider['queryZSwapAndContractState']>) {
     return this.provider.queryZSwapAndContractState(...args);
   }
 
@@ -38,7 +38,7 @@ export class WrappedPublicDataProvider implements PublicDataProvider {
     return this.provider.queryDeployContractState(contractAddress);
   }
 
-  queryUnshieldedBalances(...args: Parameters<PublicDataProvider['queryUnshieldedBalances']>) {
+  queryUnshieldedBalances(...args: Parameters<types.PublicDataProvider['queryUnshieldedBalances']>) {
     return this.provider.queryUnshieldedBalances(...args);
   }
 
@@ -66,11 +66,11 @@ export class WrappedPublicDataProvider implements PublicDataProvider {
     });
   }
 
-  contractStateObservable(address: ContractAddress, config: ContractStateObservableConfig) {
+  contractStateObservable(address: ContractAddress, config: types.ContractStateObservableConfig) {
     return this.provider.contractStateObservable(address, config);
   }
 
-  unshieldedBalancesObservable(address: ContractAddress, config: ContractStateObservableConfig) {
+  unshieldedBalancesObservable(address: ContractAddress, config: types.ContractStateObservableConfig) {
     return this.provider.unshieldedBalancesObservable(address, config);
   }
 }

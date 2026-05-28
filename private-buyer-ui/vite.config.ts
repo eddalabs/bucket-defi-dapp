@@ -41,7 +41,7 @@ export default defineConfig(({ mode }) => ({
   optimizeDeps: {
     include: ['buffer'],
     exclude: [
-      '@midnight-ntwrk/onchain-runtime-v2',
+      '@midnight-ntwrk/onchain-runtime-v3',
       '@midnight-ntwrk/ledger-v8',
     ],
   },

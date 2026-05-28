@@ -1,13 +1,12 @@
 import { type PrivateState, MiniPrivateBuyer, createPrivateState } from '@eddalabs/mini-private-buyer-contract';
 import type { ProvableCircuitId } from '@midnight-ntwrk/compact-js';
-import type { MidnightProviders } from '@midnight-ntwrk/midnight-js-types';
-import type { DeployedContract, FoundContract } from '@midnight-ntwrk/midnight-js-contracts';
+import { types, contracts } from '@midnight-ntwrk/midnight-js';
 
 export type MiniPrivateBuyerCircuits = ProvableCircuitId<MiniPrivateBuyer.Contract<PrivateState>>;
 
 export const MiniPrivateBuyerPrivateStateId = 'miniPrivateBuyerPrivateState';
 
-export type MiniPrivateBuyerProviders = MidnightProviders<
+export type MiniPrivateBuyerProviders = types.MidnightProviders<
   MiniPrivateBuyerCircuits,
   typeof MiniPrivateBuyerPrivateStateId,
   PrivateState
@@ -16,8 +15,8 @@ export type MiniPrivateBuyerProviders = MidnightProviders<
 export type MiniPrivateBuyerContract = MiniPrivateBuyer.Contract<PrivateState>;
 
 export type DeployedMiniPrivateBuyerContract =
-  | DeployedContract<MiniPrivateBuyerContract>
-  | FoundContract<MiniPrivateBuyerContract>;
+  | contracts.DeployedContract<MiniPrivateBuyerContract>
+  | contracts.FoundContract<MiniPrivateBuyerContract>;
 
 export type TokenInfo = {
   tokenId: bigint;

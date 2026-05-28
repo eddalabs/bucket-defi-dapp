@@ -11,7 +11,7 @@ import {
   type TokenInfo,
 } from './common-types';
 import { MiniPrivateBuyer, type PrivateState, witnesses, createPrivateState } from '@eddalabs/mini-private-buyer-contract';
-import { deployContract, findDeployedContract } from '@midnight-ntwrk/midnight-js-contracts';
+import { contracts } from '@midnight-ntwrk/midnight-js';
 import { CompiledContract } from '@midnight-ntwrk/compact-js';
 
 const miniPrivateBuyerCompiledContract = CompiledContract.make('mini-private-buyer', MiniPrivateBuyer.Contract).pipe(
@@ -143,7 +143,7 @@ export class ContractController implements ContractControllerInterface {
   ): Promise<ContractController> {
     logger.info('Deploying mini-private-buyer contract...');
     const privateState = createPrivateState(crypto.getRandomValues(new Uint8Array(32)));
-    const contract = await deployContract(providers, {
+    const contract = await contracts.deployContract(providers, {
       compiledContract: miniPrivateBuyerCompiledContract,
       privateStateId: MiniPrivateBuyerPrivateStateId,
       initialPrivateState: privateState,
@@ -160,7 +160,7 @@ export class ContractController implements ContractControllerInterface {
   ): Promise<ContractController> {
     logger.info(`Joining contract at: ${contractAddress}`);
     const privateState = createPrivateState(crypto.getRandomValues(new Uint8Array(32)));
-    const contract = await findDeployedContract(providers, {
+    const contract = await contracts.findDeployedContract(providers, {
       contractAddress,
       compiledContract: miniPrivateBuyerCompiledContract,
       privateStateId: MiniPrivateBuyerPrivateStateId,

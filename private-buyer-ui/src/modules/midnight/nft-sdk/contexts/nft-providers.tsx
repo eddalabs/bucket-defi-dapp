@@ -1,12 +1,5 @@
 import * as ledger from '@midnight-ntwrk/ledger-v8';
-import {
-  type MidnightProvider,
-  type WalletProvider,
-  type PrivateStateProvider,
-  type ZKConfigProvider,
-  type ProofProvider,
-  type PublicDataProvider,
-} from '@midnight-ntwrk/midnight-js-types';
+import { types } from '@midnight-ntwrk/midnight-js';
 import { createContext, useCallback, useMemo, useState } from 'react';
 import { indexerPublicDataProvider } from '@midnight-ntwrk/midnight-js-indexer-public-data-provider';
 import { type Logger } from 'pino';
@@ -28,12 +21,12 @@ import { type PrivateState } from '@eddalabs/mini-private-buyer-contract';
 import { fromHex, toHex } from '@midnight-ntwrk/compact-runtime';
 
 export interface ProvidersState {
-  privateStateProvider: PrivateStateProvider<typeof MiniPrivateBuyerPrivateStateId>;
-  zkConfigProvider?: ZKConfigProvider<MiniPrivateBuyerCircuits>;
-  proofProvider: ProofProvider;
-  publicDataProvider?: PublicDataProvider;
-  walletProvider?: WalletProvider;
-  midnightProvider?: MidnightProvider;
+  privateStateProvider: types.PrivateStateProvider<typeof MiniPrivateBuyerPrivateStateId>;
+  zkConfigProvider?: types.ZKConfigProvider<MiniPrivateBuyerCircuits>;
+  proofProvider: types.ProofProvider;
+  publicDataProvider?: types.PublicDataProvider;
+  walletProvider?: types.WalletProvider;
+  midnightProvider?: types.MidnightProvider;
   providers?: MiniPrivateBuyerProviders;
   flowMessage?: string;
 }
@@ -67,12 +60,12 @@ export const Provider = ({ children, logger }: ProviderProps) => {
     setFlowMessage(ACTION_MESSAGES[action]);
   }, []);
 
-  const privateStateProvider: PrivateStateProvider<typeof MiniPrivateBuyerPrivateStateId> = useMemo(
+  const privateStateProvider: types.PrivateStateProvider<typeof MiniPrivateBuyerPrivateStateId> = useMemo(
     () => createInMemoryPrivateStateProvider<string, PrivateState>(),
     [logger, status],
   );
 
-  const publicDataProvider: PublicDataProvider | undefined = useMemo(
+  const publicDataProvider: types.PublicDataProvider | undefined = useMemo(
     () =>
       serviceUriConfig
         ? new WrappedPublicDataProvider(
@@ -101,7 +94,7 @@ export const Provider = ({ children, logger }: ProviderProps) => {
     [serviceUriConfig, zkConfigProvider, providerCallback, status],
   );
 
-  const walletProvider: WalletProvider = useMemo(
+  const walletProvider: types.WalletProvider = useMemo(
     () =>
       connectedAPI
         ? {
@@ -143,7 +136,7 @@ export const Provider = ({ children, logger }: ProviderProps) => {
     [connectedAPI, providerCallback, status],
   );
 
-  const midnightProvider: MidnightProvider = useMemo(
+  const midnightProvider: types.MidnightProvider = useMemo(
     () =>
       connectedAPI
         ? {

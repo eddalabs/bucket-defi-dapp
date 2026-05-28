@@ -1,4 +1,4 @@
-import { setNetworkId } from '@midnight-ntwrk/midnight-js-network-id';
+import { networkId } from '@midnight-ntwrk/midnight-js';
 import path from 'node:path';
 
 export const currentDir = path.resolve(new URL(import.meta.url).pathname, '..');
@@ -22,7 +22,7 @@ export class UndeployedConfig implements Config {
   indexerWS = 'ws://127.0.0.1:8088/api/v4/graphql/ws';
   node = 'http://127.0.0.1:9944';
   proofServer = 'http://127.0.0.1:6300';
-  constructor() { setNetworkId('undeployed'); }
+  constructor() { networkId.setNetworkId('undeployed'); }
 }
 
 export class PreviewConfig implements Config {
@@ -31,7 +31,7 @@ export class PreviewConfig implements Config {
   indexerWS = 'wss://indexer.preview.midnight.network/api/v4/graphql/ws';
   node = 'https://rpc.preview.midnight.network';
   proofServer = 'http://127.0.0.1:6300';
-  constructor() { setNetworkId('preview'); }
+  constructor() { networkId.setNetworkId('preview'); }
 }
 
 export class PreprodConfig implements Config {
@@ -40,5 +40,5 @@ export class PreprodConfig implements Config {
   indexerWS = 'wss://indexer.preprod.midnight.network/api/v4/graphql/ws';
   node = 'https://rpc.preprod.midnight.network';
   proofServer = 'http://127.0.0.1:6300';
-  constructor() { setNetworkId('preprod'); }
+  constructor() { networkId.setNetworkId('preprod'); }
 }

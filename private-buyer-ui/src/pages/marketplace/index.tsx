@@ -6,12 +6,22 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useWallet } from '@/modules/midnight';
-import { fromHex } from '@midnight-ntwrk/compact-runtime';
+import { MidnightBech32m, ShieldedCoinPublicKey } from '@midnight-ntwrk/wallet-sdk';
+import { networkId } from '@midnight-ntwrk/midnight-js';
 import { useContractSubscription } from '@/modules/midnight/nft-sdk/hooks/use-contract-subscription';
 import { useTransactionProgress, type TxStage } from '@/modules/midnight/nft-sdk/hooks/use-transaction-progress';
 import { useProviders } from '@/modules/midnight/nft-sdk/hooks/use-providers';
 import type { ContractControllerInterface } from '@/modules/midnight/nft-sdk/api/contractController';
 import type { TokenInfo } from '@/modules/midnight/nft-sdk/api/common-types';
+
+// The wallet exposes the shielded coin public key in Bech32m format. The contract
+// circuits expect the raw 32-byte key, so decode it via the wallet-sdk codec.
+function coinPublicKeyToBytes(bech32mCoinPublicKey: string): Uint8Array {
+  return ShieldedCoinPublicKey.codec.decode(
+    networkId.getNetworkId(),
+    MidnightBech32m.parse(bech32mCoinPublicKey),
+  ).data;
+}
 
 // ─── Transaction Progress UI ──────────────────────────────────────────────
 
@@ -165,13 +175,13 @@ function MintSection({ controller, coinPublicKey, onMinted }: {
   useFlowMessageSync(txProgress);
 
   const handleMintAndList = async () => {
-    if (!tokenId) return;
+    if (!tokenId || !coinPublicKey) return;
     const mintingId = tokenId;
 
     await txProgress.execute(async () => {
       const to = {
         is_left: true,
-        left: { bytes: fromHex(coinPublicKey) },
+        left: { bytes: coinPublicKeyToBytes(coinPublicKey) },
         right: { bytes: new Uint8Array(32) },
       };
       const certificate = {
