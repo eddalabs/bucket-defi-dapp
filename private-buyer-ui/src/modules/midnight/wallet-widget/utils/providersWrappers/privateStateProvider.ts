@@ -1,21 +1,10 @@
-import type {
-  PrivateStateProvider,
-  PrivateStateId,
-  PrivateStateExport,
-  ExportPrivateStatesOptions,
-  ImportPrivateStatesOptions,
-  ImportPrivateStatesResult,
-  SigningKeyExport,
-  ExportSigningKeysOptions,
-  ImportSigningKeysOptions,
-  ImportSigningKeysResult,
-} from '@midnight-ntwrk/midnight-js-types';
+import { types } from '@midnight-ntwrk/midnight-js';
 import type { ContractAddress, SigningKey } from '@midnight-ntwrk/compact-runtime';
 
-export class WrappedPrivateStateProvider<PSI extends PrivateStateId = PrivateStateId, PS = unknown>
-  implements PrivateStateProvider<PSI, PS>
+export class WrappedPrivateStateProvider<PSI extends types.PrivateStateId = types.PrivateStateId, PS = unknown>
+  implements types.PrivateStateProvider<PSI, PS>
 {
-  constructor(private readonly inner: PrivateStateProvider<PSI, PS>) {}
+  constructor(private readonly inner: types.PrivateStateProvider<PSI, PS>) {}
 
   setContractAddress(address: ContractAddress): void {
     return this.inner.setContractAddress(address);
@@ -53,19 +42,19 @@ export class WrappedPrivateStateProvider<PSI extends PrivateStateId = PrivateSta
     return this.inner.clearSigningKeys();
   }
 
-  exportPrivateStates(options?: ExportPrivateStatesOptions): Promise<PrivateStateExport> {
+  exportPrivateStates(options?: types.ExportPrivateStatesOptions): Promise<types.PrivateStateExport> {
     return this.inner.exportPrivateStates(options);
   }
 
-  importPrivateStates(exportData: PrivateStateExport, options?: ImportPrivateStatesOptions): Promise<ImportPrivateStatesResult> {
+  importPrivateStates(exportData: types.PrivateStateExport, options?: types.ImportPrivateStatesOptions): Promise<types.ImportPrivateStatesResult> {
     return this.inner.importPrivateStates(exportData, options);
   }
 
-  exportSigningKeys(options?: ExportSigningKeysOptions): Promise<SigningKeyExport> {
+  exportSigningKeys(options?: types.ExportSigningKeysOptions): Promise<types.SigningKeyExport> {
     return this.inner.exportSigningKeys(options);
   }
 
-  importSigningKeys(exportData: SigningKeyExport, options?: ImportSigningKeysOptions): Promise<ImportSigningKeysResult> {
+  importSigningKeys(exportData: types.SigningKeyExport, options?: types.ImportSigningKeysOptions): Promise<types.ImportSigningKeysResult> {
     return this.inner.importSigningKeys(exportData, options);
   }
 }

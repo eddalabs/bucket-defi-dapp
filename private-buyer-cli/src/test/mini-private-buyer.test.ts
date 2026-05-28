@@ -51,12 +51,12 @@ async function waitForDust(walletFacade: api.WalletContext['wallet']): Promise<v
       Rx.throttleTime(5_000),
       Rx.filter((s) => s.isSynced),
       Rx.tap((s) => {
-        const bal = s.dust.walletBalance(new Date());
+        const bal = s.dust.balance(new Date());
         logger.info(
           `  DUST poll: balance=${bal}, available=${s.dust.availableCoins.length}, pending=${s.dust.pendingCoins.length}`,
         );
       }),
-      Rx.filter((s) => s.dust.availableCoins.length > 0 && s.dust.walletBalance(new Date()) > 0n),
+      Rx.filter((s) => s.dust.availableCoins.length > 0 && s.dust.balance(new Date()) > 0n),
       Rx.timeout(5 * 60 * 1000),
     ),
   );
@@ -82,7 +82,7 @@ async function waitForWalletStateChange(walletFacade: api.WalletContext['wallet'
       Rx.tap((s) => {
         const avail = s.dust.availableCoins.length;
         const pend = s.dust.pendingCoins.length;
-        const bal = s.dust.walletBalance(new Date());
+        const bal = s.dust.balance(new Date());
         logger.info(`  Sync poll: balance=${bal}, available=${avail}, pending=${pend}`);
       }),
       Rx.filter((s) => {

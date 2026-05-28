@@ -1,5 +1,5 @@
 // Edda Labs Compact Contracts v0.0.1
-pragma language_version >= 0.20;
+pragma language_version >= 0.23;
 
 /**
 * @description: Mini Private Buyer contract - a minimal 14-circuit version of the

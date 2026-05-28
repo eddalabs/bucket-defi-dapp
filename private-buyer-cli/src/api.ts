@@ -22,33 +22,27 @@ import { httpClientProofProvider } from '@midnight-ntwrk/midnight-js-http-client
 import { indexerPublicDataProvider } from '@midnight-ntwrk/midnight-js-indexer-public-data-provider';
 import { levelPrivateStateProvider } from '@midnight-ntwrk/midnight-js-level-private-state-provider';
 import { NodeZkConfigProvider } from '@midnight-ntwrk/midnight-js-node-zk-config-provider';
-import { deployContract, findDeployedContract } from '@midnight-ntwrk/midnight-js-contracts';
-import { assertIsContractAddress, toHex } from '@midnight-ntwrk/midnight-js-utils';
-import { getNetworkId } from '@midnight-ntwrk/midnight-js-network-id';
-import {
-  type FinalizedTxData,
-  type MidnightProvider,
-  type WalletProvider,
-} from '@midnight-ntwrk/midnight-js-types';
+import { contracts, utils, networkId, types } from '@midnight-ntwrk/midnight-js';
 
 import {
   createKeystore,
   InMemoryTransactionHistoryStorage,
+  TransactionHistoryStorage,
   type UnshieldedKeystore,
   UnshieldedWallet,
   PublicKey,
-} from '@midnight-ntwrk/wallet-sdk-unshielded-wallet';
-import { ShieldedWallet } from '@midnight-ntwrk/wallet-sdk-shielded';
-import { DustWallet } from '@midnight-ntwrk/wallet-sdk-dust-wallet';
-import { WalletFacade } from '@midnight-ntwrk/wallet-sdk-facade';
-import { generateRandomSeed, HDWallet, Roles } from '@midnight-ntwrk/wallet-sdk-hd';
-import { CompiledContract } from '@midnight-ntwrk/compact-js';
-import {
+  ShieldedWallet,
+  DustWallet,
+  WalletFacade,
+  generateRandomSeed,
+  HDWallet,
+  Roles,
   MidnightBech32m,
   ShieldedAddress,
   ShieldedCoinPublicKey,
   ShieldedEncryptionPublicKey,
-} from '@midnight-ntwrk/wallet-sdk-address-format';
+} from '@midnight-ntwrk/wallet-sdk';
+import { CompiledContract } from '@midnight-ntwrk/compact-js';
 
 let logger: Logger;
 
@@ -92,7 +86,7 @@ export const getLedgerState = async (
   providers: MiniPrivateBuyerProviders,
   contractAddress: ContractAddress,
 ): Promise<MiniPrivateBuyer.Ledger | null> => {
-  assertIsContractAddress(contractAddress);
+  utils.assertIsContractAddress(contractAddress);
   logger.info('Checking contract ledger state...');
   const state = await providers.publicDataProvider
     .queryContractState(contractAddress)
@@ -130,7 +124,7 @@ export const joinContract = async (
   providers: MiniPrivateBuyerProviders,
   contractAddress: string,
 ): Promise<DeployedMiniPrivateBuyerContract> => {
-  const contract = await findDeployedContract(providers, {
+  const contract = await contracts.findDeployedContract(providers, {
     contractAddress,
     compiledContract: miniPrivateBuyerCompiledContract,
     privateStateId: 'miniPrivateBuyerPrivateState',
@@ -146,7 +140,7 @@ export const deploy = async (
   symbol: string,
 ): Promise<DeployedMiniPrivateBuyerContract> => {
   logger.info('Deploying mini-private-buyer contract...');
-  const contract = await deployContract(providers, {
+  const contract = await contracts.deployContract(providers, {
     compiledContract: miniPrivateBuyerCompiledContract,
     privateStateId: 'miniPrivateBuyerPrivateState',
     initialPrivateState: createPrivateState(crypto.getRandomValues(new Uint8Array(32))),
@@ -164,7 +158,7 @@ export const mint = async (
   tokenId: bigint,
   tokenCertificate: MiniPrivateBuyer.NonFungibleToken_Certificate,
   price: bigint,
-): Promise<FinalizedTxData> => {
+): Promise<types.FinalizedTxData> => {
   logger.info(`Minting token ${tokenId}...`);
   const result = await contract.callTx.mint(to, tokenId, tokenCertificate, price);
   return result.public;
@@ -173,7 +167,7 @@ export const mint = async (
 export const burn = async (
   contract: DeployedMiniPrivateBuyerContract,
   tokenId: bigint,
-): Promise<FinalizedTxData> => {
+): Promise<types.FinalizedTxData> => {
   logger.info(`Burning token ${tokenId}...`);
   const result = await contract.callTx.burn(tokenId);
   return result.public;
@@ -183,7 +177,7 @@ export const setTokenPrice = async (
   contract: DeployedMiniPrivateBuyerContract,
   tokenId: bigint,
   price: bigint,
-): Promise<FinalizedTxData> => {
+): Promise<types.FinalizedTxData> => {
   logger.info(`Setting token ${tokenId} price to ${price}...`);
   const result = await contract.callTx.setTokenPrice(tokenId, price);
   return result.public;
@@ -192,7 +186,7 @@ export const setTokenPrice = async (
 export const addToPool = async (
   contract: DeployedMiniPrivateBuyerContract,
   tokenId: bigint,
-): Promise<FinalizedTxData> => {
+): Promise<types.FinalizedTxData> => {
   logger.info(`Adding token ${tokenId} to pool...`);
   const result = await contract.callTx.addToPool(tokenId);
   return result.public;
@@ -201,7 +195,7 @@ export const addToPool = async (
 export const removeFromPool = async (
   contract: DeployedMiniPrivateBuyerContract,
   tokenId: bigint,
-): Promise<FinalizedTxData> => {
+): Promise<types.FinalizedTxData> => {
   logger.info(`Removing token ${tokenId} from pool...`);
   const result = await contract.callTx.removeFromPool(tokenId);
   return result.public;
@@ -211,7 +205,7 @@ export const purchaseNFT = async (
   contract: DeployedMiniPrivateBuyerContract,
   tokenId: bigint,
   coin: MiniPrivateBuyer.ShieldedCoinInfo,
-): Promise<FinalizedTxData> => {
+): Promise<types.FinalizedTxData> => {
   logger.info(`Purchasing NFT ${tokenId}...`);
   logger.info(`Coin: nonce=${Buffer.from(coin.nonce).toString('hex').slice(0, 16)}..., color=${Buffer.from(coin.color).toString('hex')}, value=${coin.value}`);
   try {
@@ -225,7 +219,7 @@ export const purchaseNFT = async (
   }
 };
 
-export const withdrawSellerFunds = async (contract: DeployedMiniPrivateBuyerContract): Promise<FinalizedTxData> => {
+export const withdrawSellerFunds = async (contract: DeployedMiniPrivateBuyerContract): Promise<types.FinalizedTxData> => {
   logger.info('Withdrawing seller funds...');
   const result = await contract.callTx.withdrawSellerFunds();
   return result.public;
@@ -235,7 +229,7 @@ export const proofOwnership = async (
   contract: DeployedMiniPrivateBuyerContract,
   ownerCommitment: Uint8Array,
   challenge: Uint8Array,
-): Promise<FinalizedTxData> => {
+): Promise<types.FinalizedTxData> => {
   logger.info('Proving ownership...');
   const result = await contract.callTx.proofOwnership(ownerCommitment, challenge);
   return result.public;
@@ -246,7 +240,7 @@ export const burnPurchased = async (
   ownerCommitment: Uint8Array,
   tokenId: bigint,
   challenge: Uint8Array,
-): Promise<FinalizedTxData> => {
+): Promise<types.FinalizedTxData> => {
   logger.info(`Burning purchased token ${tokenId}...`);
   const result = await contract.callTx.burnPurchased(ownerCommitment, tokenId, challenge);
   return result.public;
@@ -255,7 +249,7 @@ export const burnPurchased = async (
 export const balanceOf = async (
   contract: DeployedMiniPrivateBuyerContract,
   owner: MiniPrivateBuyer.Either<MiniPrivateBuyer.ZswapCoinPublicKey, MiniPrivateBuyer.ContractAddress>,
-): Promise<FinalizedTxData> => {
+): Promise<types.FinalizedTxData> => {
   logger.info('Querying balance...');
   const result = await contract.callTx.balanceOf(owner);
   return result.public;
@@ -264,7 +258,7 @@ export const balanceOf = async (
 export const ownerOf = async (
   contract: DeployedMiniPrivateBuyerContract,
   tokenId: bigint,
-): Promise<FinalizedTxData> => {
+): Promise<types.FinalizedTxData> => {
   logger.info(`Querying owner of token ${tokenId}...`);
   const result = await contract.callTx.ownerOf(tokenId);
   return result.public;
@@ -273,7 +267,7 @@ export const ownerOf = async (
 export const tokenCertificate = async (
   contract: DeployedMiniPrivateBuyerContract,
   tokenId: bigint,
-): Promise<FinalizedTxData> => {
+): Promise<types.FinalizedTxData> => {
   logger.info(`Querying certificate for token ${tokenId}...`);
   const result = await contract.callTx.tokenCertificate(tokenId);
   return result.public;
@@ -282,7 +276,7 @@ export const tokenCertificate = async (
 export const tokenPrice = async (
   contract: DeployedMiniPrivateBuyerContract,
   tokenId: bigint,
-): Promise<FinalizedTxData> => {
+): Promise<types.FinalizedTxData> => {
   logger.info(`Querying price for token ${tokenId}...`);
   const result = await contract.callTx.tokenPrice(tokenId);
   return result.public;
@@ -335,7 +329,7 @@ const signTransactionIntents = (
 
 export const createWalletAndMidnightProvider = async (
   walletContext: WalletContext,
-): Promise<WalletProvider & MidnightProvider> => {
+): Promise<types.WalletProvider & types.MidnightProvider> => {
   const state = await Rx.firstValueFrom(walletContext.wallet.state().pipe(Rx.filter((s) => s.isSynced)));
 
   return {
@@ -395,27 +389,31 @@ export const waitForFunds = (wallet: WalletFacade) =>
     ),
   );
 
+const makeTxHistoryStorage = () =>
+  new InMemoryTransactionHistoryStorage(TransactionHistoryStorage.TransactionHistoryCommonSchema);
+
 const buildShieldedConfig = ({ indexer, indexerWS, node, proofServer }: Config) => ({
-  networkId: getNetworkId(),
+  networkId: networkId.getNetworkId(),
   indexerClientConnection: {
     indexerHttpUrl: indexer,
     indexerWsUrl: indexerWS,
   },
   provingServerUrl: new URL(proofServer),
   relayURL: new URL(node.replace(/^http/, 'ws')),
+  txHistoryStorage: makeTxHistoryStorage(),
 });
 
 const buildUnshieldedConfig = ({ indexer, indexerWS }: Config) => ({
-  networkId: getNetworkId(),
+  networkId: networkId.getNetworkId(),
   indexerClientConnection: {
     indexerHttpUrl: indexer,
     indexerWsUrl: indexerWS,
   },
-  txHistoryStorage: new InMemoryTransactionHistoryStorage(),
+  txHistoryStorage: makeTxHistoryStorage(),
 });
 
 const buildDustConfig = ({ indexer, indexerWS, node, proofServer }: Config) => ({
-  networkId: getNetworkId(),
+  networkId: networkId.getNetworkId(),
   costParameters: {
     additionalFeeOverhead: 300_000_000_000_000n,
     feeBlocksMargin: 5,
@@ -426,6 +424,7 @@ const buildDustConfig = ({ indexer, indexerWS, node, proofServer }: Config) => (
   },
   provingServerUrl: new URL(proofServer),
   relayURL: new URL(node.replace(/^http/, 'ws')),
+  txHistoryStorage: makeTxHistoryStorage(),
 });
 
 /**
@@ -524,18 +523,18 @@ const registerForDustGeneration = async (
 };
 
 const printWalletSummary = (seed: string, state: any, unshieldedKeystore: UnshieldedKeystore) => {
-  const networkId = getNetworkId();
+  const currentNetworkId = networkId.getNetworkId();
   const unshieldedBalance = state.unshielded.balances[ledger.unshieldedToken().raw] ?? 0n;
 
   const coinPubKey = ShieldedCoinPublicKey.fromHexString(state.shielded.coinPublicKey.toHexString());
   const encPubKey = ShieldedEncryptionPublicKey.fromHexString(state.shielded.encryptionPublicKey.toHexString());
-  const shieldedAddress = MidnightBech32m.encode(networkId, new ShieldedAddress(coinPubKey, encPubKey)).toString();
+  const shieldedAddress = MidnightBech32m.encode(currentNetworkId, new ShieldedAddress(coinPubKey, encPubKey)).toString();
 
   const DIV = '──────────────────────────────────────────────────────────────';
 
   console.log(`
 ${DIV}
-  Wallet Overview                            Network: ${networkId}
+  Wallet Overview                            Network: ${currentNetworkId}
 ${DIV}
   Seed: ${seed}
 ${DIV}
@@ -562,7 +561,7 @@ export const buildWalletAndWaitForFunds = async (config: Config, seed: string): 
       const keys = deriveKeysFromSeed(seed);
       const shieldedSecretKeys = ledger.ZswapSecretKeys.fromSeed(keys[Roles.Zswap]);
       const dustSecretKey = ledger.DustSecretKey.fromSeed(keys[Roles.Dust]);
-      const unshieldedKeystore = createKeystore(keys[Roles.NightExternal], getNetworkId());
+      const unshieldedKeystore = createKeystore(keys[Roles.NightExternal], networkId.getNetworkId());
 
       const shieldedWallet = ShieldedWallet(buildShieldedConfig(config)).startWithSecretKeys(shieldedSecretKeys);
       const unshieldedWallet = UnshieldedWallet(buildUnshieldedConfig(config)).startWithPublicKey(
@@ -589,11 +588,11 @@ export const buildWalletAndWaitForFunds = async (config: Config, seed: string): 
     },
   );
 
-  const networkId = getNetworkId();
+  const currentNetworkId = networkId.getNetworkId();
   const DIV = '──────────────────────────────────────────────────────────────';
   console.log(`
 ${DIV}
-  Wallet Overview                            Network: ${networkId}
+  Wallet Overview                            Network: ${currentNetworkId}
 ${DIV}
   Seed: ${seed}
 
@@ -621,7 +620,7 @@ ${DIV}
 };
 
 export const buildFreshWallet = async (config: Config): Promise<WalletContext> =>
-  await buildWalletAndWaitForFunds(config, toHex(Buffer.from(generateRandomSeed())));
+  await buildWalletAndWaitForFunds(config, utils.toHex(Buffer.from(generateRandomSeed())));
 
 export const configureProviders = async (walletContext: WalletContext, config: Config) => {
   const walletAndMidnightProvider = await createWalletAndMidnightProvider(walletContext);
@@ -652,7 +651,7 @@ export const getDustBalance = async (
   const available = state.dust.balance(new Date());
   const availableCoins = state.dust.availableCoins.length;
   const pendingCoins = state.dust.pendingCoins.length;
-  const pending = state.dust.pendingCoins.reduce((sum, c) => sum + c.initialValue, 0n);
+  const pending = state.dust.pendingCoins.reduce((sum, c) => sum + c.token.initialValue, 0n);
   return { available, pending, availableCoins, pendingCoins };
 };
 
